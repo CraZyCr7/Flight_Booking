@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+          http://www.springframework.org/schema/beans
+          https://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- Utility Beans -->
+    <bean id="fareCalculator"
+          class="com.abc.travels.flightbooking.util.DefaultFareCalculator" />
+
+    <bean id="notificationService"
+          class="com.abc.travels.flightbooking.util.EmailNotificationService" />
+
+    <!-- DAO Beans -->
+    <bean id="flightDAO"
+          class="com.abc.travels.flightbooking.dao.impl.InMemoryFlightDAOImpl">
+        <property name="flights">
+            <list>
+                <bean class="com.abc.travels.flightbooking.model.Flight">
+                    <property name="flightId" value="F101" />
+                    <property name="airlineName" value="Air India" />
+                    <property name="source" value="DEL" />
+                    <property name="destination" value="BLR" />
+                    <property name="baseFare" value="4500" />
+                    <property name="totalSeats" value="100" />
+                    <property name="availableSeats" value="100" />
+                    <property name="status" value="ACTIVE" />
+                </bean>
+
+                <bean class="com.abc.travels.flightbooking.model.Flight">
+                    <property name="flightId" value="F202" />
+                    <property name="airlineName" value="IndiGo" />
+                    <property name="source" value="HYD" />
+                    <property name="destination" value="BLR" />
+                    <property name="baseFare" value="3000" />
+                    <property name="totalSeats" value="80" />
+                    <property name="availableSeats" value="80" />
+                    <property name="status" value="ACTIVE" />
+                </bean>
+            </list>
+        </property>
+    </bean>
+
+    <bean id="bookingDAO"
+          class="com.abc.travels.flightbooking.dao.impl.InMemoryBookingDAOImpl" />
+
+    <!-- Services -->
+    <bean id="flightService"
+          class="com.abc.travels.flightbooking.service.impl.FlightServiceImpl">
+        <constructor-arg ref="flightDAO"/>
+    </bean>
+
+    <bean id="bookingService"
+          class="com.abc.travels.flightbooking.service.impl.BookingServiceImpl">
+        <constructor-arg ref="bookingDAO"/>
+        <constructor-arg ref="flightDAO"/>
+        <constructor-arg ref="fareCalculator"/>
+        <property name="notificationService" ref="notificationService"/>
+    </bean>
+
+    <!-- Controller -->
+    <bean id="flightBookingController"
+          class="com.abc.travels.flightbooking.controller.FlightBookingController">
+        <constructor-arg ref="flightService"/>
+        <constructor-arg ref="bookingService"/>
+    </bean>
+
+</beans>
